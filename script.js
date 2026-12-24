@@ -20,7 +20,9 @@ const PRODUCTS = [
 
 const $ = id => document.getElementById(id);
 const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
-let cart = JSON.parse(localStorage.getItem("cart") || "{}");
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
+for (const id in cart) if (!PRODUCTS.some(p => p.id == id)) delete cart[id];
 let activeCat = "";
 let coupon = null; // { code, percent } once the server accepts a code
 
@@ -41,10 +43,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("show"); io.unobserve(e.target); }
 }), { threshold:.12 });
 
-function renderProducts() {
-  const q = $("search").value.toLowerCase();
-  const list = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) && (!activeCat || p.category === activeCat));
-  $("grid").innerHTML = list.length ? list.map((p,i) => `
+const productCard = (p,i) => `
     <div class="card" style="transition-delay:${i*70}ms">
       <div class="imgbox">
         ${p.tag ? `<span class="badge">${p.tag}</span>` : ""}
@@ -59,7 +58,18 @@ function renderProducts() {
           <button class="add" onclick="add(${p.id})">Add +</button>
         </div>
       </div>
-    </div>`).join("") : `<div class="none">No products found 😕</div>`;
+    </div>`;
+
+/* products are shown in one section per category */
+function renderProducts() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) && (!activeCat || p.category === activeCat));
+  const groups = cats.slice(1)                                  // skip "All"
+    .map(c => ({ name:c, items:list.filter(p => p.category === c) }))
+    .filter(g => g.items.length);                               // hide empty categories
+  $("grid").innerHTML = groups.length ? groups.map(g => `
+    <h3 class="catTitle">${g.name} <small>(${g.items.length})</small></h3>
+    ${g.items.map(productCard).join("")}`).join("") : `<div class="none">No products found 😕</div>`;
   document.querySelectorAll(".card").forEach(c => io.observe(c));
 }
 
@@ -173,7 +183,7 @@ function openViewer(p){
 }
 closeBtn.onclick=()=>viewer.style.display="none";
 viewer.onclick=e=>{ if(e.target===viewer) closeBtn.onclick(); };
-addEventListener("keydown",e=>{ if(e.key==="Escape") closeBtn.onclick(); });
+addEventListener("keydown",e=>{ if(e.key==="Escape") { closeBtn.onclick(); closeCart(); $("modal").classList.remove("open"); } });
 $("grid").addEventListener("click",e=>{
   const box=e.target.closest(".imgbox"); if(!box) return;
   const name=box.closest(".card").querySelector(".name").textContent;
