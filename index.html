@@ -91,6 +91,10 @@
   .qty button { background:var(--card); width:26px; height:26px; border-radius:8px; }
   .foot { padding:22px; border-top:1px solid var(--line); display:grid; gap:14px; }
   .total { display:flex; justify-content:space-between; font-size:20px; font-weight:800; }
+  .coupon { display:flex; gap:10px; }
+  .coupon input { flex:1; min-width:0; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; }
+  .discount { display:flex; justify-content:space-between; color:var(--p3); }
+  .discount[hidden] { display:none; }
   .pay { background:var(--grad); padding:14px; border-radius:14px; font-weight:700; font-size:16px; }
   #shade { position:fixed; inset:0; background:#000a; opacity:0; pointer-events:none; transition:.3s; z-index:30; }
   #shade.on { opacity:1; pointer-events:auto; }
@@ -172,7 +176,7 @@
 <section class="stats">
   <div class="stat rv zoom"><b data-n="12000" data-s="+">0</b><span>Happy customers</span></div>
   <div class="stat rv zoom"><b data-n="14" data-s="">0</b><span>Products</span></div>
-  <div class="stat rv zoom"><b data-n="49" data-s="★">0</b><span>Average rating (÷10)</span></div>
+  <div class="stat rv zoom"><b data-n="49" data-s="★">0</b><span>Average rating</span></div>
   <div class="stat rv zoom"><b data-n="24" data-s="h">0</b><span>Dispatch time</span></div>
 </section>
 <section id="shop">
@@ -212,6 +216,11 @@
   <h3>Your cart <button id="closeCart">✕</button></h3>
   <div id="items"></div>
   <div class="foot">
+    <form class="coupon" id="couponForm">
+      <input id="couponInput" placeholder="Discount code" aria-label="Discount code" required>
+      <button class="add" type="submit">Apply</button>
+    </form>
+    <div class="discount" id="discountRow" hidden><span id="discountLabel"></span><span id="discount"></span></div>
     <div class="total"><span>Total</span><span id="total">₹0</span></div>
     <button class="pay" id="checkout">Checkout →</button>
   </div>
@@ -254,6 +263,7 @@ const $ = id => document.getElementById(id);
 const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
 let cart = JSON.parse(localStorage.getItem("cart") || "{}");
 let activeCat = "";
+let coupon = null; // { code, percent } once the server accepts a code
 
 const thumb = p => `<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">`;
 
@@ -312,8 +322,28 @@ function renderCart() {
       <div class="qty"><button onclick="change(${p.id},-1)">−</button> ${qty} <button onclick="change(${p.id},1)">+</button></div>
     </div>`).join("") : `<div class="none">Your cart is empty 🛒</div>`;
   $("count").textContent = es.reduce((s,e)=>s+e.qty,0);
-  $("total").textContent = money(es.reduce((s,e)=>s+e.p.price*e.qty,0));
+  const subtotal = es.reduce((s,e)=>s+e.p.price*e.qty,0);
+  const discount = coupon ? Math.round(subtotal*coupon.percent/100) : 0;
+  $("discountRow").hidden = !discount;
+  if (discount) {
+    $("discountLabel").textContent = `${coupon.code} (${coupon.percent}% off)`;
+    $("discount").textContent = "−" + money(discount);
+  }
+  $("total").textContent = money(subtotal-discount);
 }
+
+/* discount code: checked by the serverless function in api/coupon.js */
+$("couponForm").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const res = await fetch("/api/coupon?code=" + encodeURIComponent($("couponInput").value));
+    const data = await res.json();
+    if (!res.ok) return toast(data.error);
+    coupon = data; renderCart(); toast(data.code + " applied ✓");
+  } catch {
+    toast("Couldn't check the code. Please try again."); // e.g. index.html opened as a file, with no /api
+  }
+};
 
 const openCart  = () => { $("drawer").classList.add("open");  $("shade").classList.add("on"); };
 const closeCart = () => { $("drawer").classList.remove("open"); $("shade").classList.remove("on"); };
@@ -324,8 +354,8 @@ $("checkout").onclick = () => Object.keys(cart).length ? $("modal").classList.ad
 $("cancelOrder").onclick = () => $("modal").classList.remove("open");
 $("orderForm").onsubmit = e => {
   e.preventDefault();
-  console.log("ORDER", { customer:Object.fromEntries(new FormData(e.target)), cart, total:$("total").textContent }); // TODO: send to backend / payment provider
-  cart = {}; save(); e.target.reset();
+  console.log("ORDER", { customer:Object.fromEntries(new FormData(e.target)), cart, coupon:coupon?.code, total:$("total").textContent }); // TODO: send to backend / payment provider
+  cart = {}; coupon = null; save(); e.target.reset(); $("couponForm").reset();
   $("modal").classList.remove("open"); closeCart(); toast("Order placed! 🎉 (demo)");
 };
 
@@ -369,7 +399,7 @@ renderProducts(); renderCart();
 /* ---- photo viewer: click a product picture ---- */
 const viewer=document.createElement("div");
 viewer.style.cssText="position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000d";
-viewer.innerHTML='<img style="max-width:90vw;max-height:70vh;border-radius:16px"><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div><button class="btn" type="button">Close</button>';
+viewer.innerHTML='<img style="max-width:90vw;max-height:70vh;border-radius:16px"><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div><button class="add" type="button">Close</button>';
 document.body.appendChild(viewer);
 const [big,strip,closeBtn]=viewer.children;
 function openViewer(p){
