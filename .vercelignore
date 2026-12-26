@@ -1,0 +1,4 @@
+# Docker files aren't needed on Vercel
+Dockerfile
+.dockerignore
+docker
