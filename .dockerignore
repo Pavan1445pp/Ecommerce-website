@@ -1,0 +1,7 @@
+# ignore everything except what the Dockerfile copies
+*
+!index.html
+!script.js
+!images
+!api
+!docker
