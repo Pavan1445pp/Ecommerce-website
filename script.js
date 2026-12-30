@@ -2,7 +2,7 @@
    img: put your photo in the "images" folder next to this file and write its filename.
    If the image is missing, the emoji is shown instead. */
 const PRODUCTS = [
-  { id:1,  name:"Wireless Headphones", price:5279,  category:"Electronics", emoji:"🎧", img:"images/headphone-frount.webp", images:["images/headphone-frount.webp","images/hadphones-left,jpg","images/headphone-right.png","images/headphone-back.avif"],  rating:5, tag:"Best seller" },
+  { id:1,  name:"Wireless Headphones", price:5279,  category:"Electronics", emoji:"🎧", img:"images/headphone-frount.webp", images:["images/headphone-frount.webp","images/headphone-left.jpg","images/headphone-right.jpg","images/headphone-back.avif"],  rating:5, tag:"Best seller" },
   { id:2,  name:"Smart Watch",         price:11349, category:"Electronics", emoji:"⌚", img:"images/smartwatch.svg",  rating:4, tag:"New" },
   { id:3,  name:"Running Shoes",       price:6559,  category:"Fashion",     emoji:"👟", img:"images/shoes.png", images:["images/shoes.png","images/shoes-left.png","images/shoes-right.png","images/shoes-back.png"],      rating:5 },
   { id:4,  name:"Backpack",            price:3509,  category:"Fashion",     emoji:"🎒", img:"images/backpack.svg",    rating:4 },
