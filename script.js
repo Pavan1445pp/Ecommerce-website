@@ -3,19 +3,19 @@
    If the image is missing, the emoji is shown instead. */
 const PRODUCTS = [
   { id:1,  name:"Wireless Headphones", price:5279,  category:"Electronics", emoji:"🎧", img:"images/headphone-frount.webp", images:["images/headphone-frount.webp","images/headphone-left.jpg","images/headphone-right.jpg","images/headphone-back.avif"],  rating:5, tag:"Best seller" },
-  { id:2,  name:"Smart Watch",         price:11349, category:"Electronics", emoji:"⌚", img:"images/smartwatch.svg",  rating:4, tag:"New" },
+  { id:2,  name:"Smart Watch",         price:11349, category:"Electronics", emoji:"⌚", img:"images/smartwatch-front.webp", images:["images/smartwatch-front.webp","images/smartwatch-back.webp","images/smartwatch-specs.webp","images/smartwatch-use.webp"], rating:4, tag:"New" },
   { id:3,  name:"Running Shoes",       price:6559,  category:"Fashion",     emoji:"👟", img:"images/shoes.png", images:["images/shoes.png","images/shoes-left.png","images/shoes-right.png","images/shoes-back.png"],      rating:5 },
-  { id:4,  name:"Backpack",            price:3509,  category:"Fashion",     emoji:"🎒", img:"images/backpack.svg",    rating:4 },
-  { id:5,  name:"Coffee Mug",          price:1059,  category:"Home",        emoji:"☕", img:"images/mug.svg",         rating:5, tag:"Sale" },
-  { id:6,  name:"Desk Lamp",           price:2529,  category:"Home",        emoji:"💡", img:"images/lamp.svg",        rating:4 },
-  { id:7,  name:"Yoga Mat",            price:2109,  category:"Sports",      emoji:"🧘", img:"images/yogamat.svg",     rating:5 },
-  { id:8,  name:"Water Bottle",        price:1359,  category:"Sports",      emoji:"🧴", img:"images/bottle.svg",      rating:4 },
-  { id:9,  name:"Sunglasses",          price:2989,  category:"Fashion",     emoji:"🕶️", img:"images/sunglasses.svg",  rating:4, tag:"New" },
-  { id:10, name:"Bluetooth Speaker",   price:4399,  category:"Electronics", emoji:"🔊", img:"images/speaker.svg",     rating:5, tag:"Best seller" },
-  { id:11, name:"Digital Camera",      price:30709, category:"Electronics", emoji:"📷", img:"images/camera.svg",      rating:5 },
-  { id:12, name:"Game Controller",     price:3949,  category:"Electronics", emoji:"🎮", img:"images/controller.svg",  rating:4, tag:"Sale" },
-  { id:13, name:"Indoor Plant",        price:1759,  category:"Home",        emoji:"🪴", img:"images/plant.svg",       rating:5 },
-  { id:14, name:"Dumbbell Set",        price:4749,  category:"Sports",      emoji:"🏋️", img:"images/dumbbell.svg",    rating:4 },
+  { id:4,  name:"Backpack",            price:3509,  category:"Fashion",     emoji:"🎒", img:"images/backpack-front.webp", images:["images/backpack-front.webp","images/backpack-back.webp","images/backpack-specs.webp","images/backpack-use.webp"], rating:4 },
+  { id:5,  name:"Coffee Mug",          price:1059,  category:"Home",        emoji:"☕", img:"images/mug-front.webp", images:["images/mug-front.webp","images/mug-back.webp","images/mug-specs.webp","images/mug-use.webp"], rating:5, tag:"Sale" },
+  { id:6,  name:"Desk Lamp",           price:2529,  category:"Home",        emoji:"💡", img:"images/lamp-front.webp", images:["images/lamp-front.webp","images/lamp-back.webp","images/lamp-specs.webp","images/lamp-use.webp"], rating:4 },
+  { id:7,  name:"Yoga Mat",            price:2109,  category:"Sports",      emoji:"🧘", img:"images/yogamat-front.webp", images:["images/yogamat-front.webp","images/yogamat-back.webp","images/yogamat-specs.webp","images/yogamat-use.webp"], rating:5 },
+  { id:8,  name:"Water Bottle",        price:1359,  category:"Sports",      emoji:"🧴", img:"images/bottle-front.webp", images:["images/bottle-front.webp","images/bottle-back.webp","images/bottle-specs.webp","images/bottle-use.webp"], rating:4 },
+  { id:9,  name:"Sunglasses",          price:2989,  category:"Fashion",     emoji:"🕶️", img:"images/sunglasses-front.webp", images:["images/sunglasses-front.webp","images/sunglasses-back.webp","images/sunglasses-specs.webp","images/sunglasses-use.webp"], rating:4, tag:"New" },
+  { id:10, name:"Bluetooth Speaker",   price:4399,  category:"Electronics", emoji:"🔊", img:"images/speaker-front.webp", images:["images/speaker-front.webp","images/speaker-back.webp","images/speaker-specs.webp","images/speaker-use.webp"], rating:5, tag:"Best seller" },
+  { id:11, name:"Digital Camera",      price:30709, category:"Electronics", emoji:"📷", img:"images/camera-front.webp", images:["images/camera-front.webp","images/camera-back.webp","images/camera-specs.webp","images/camera-use.webp"], rating:5 },
+  { id:12, name:"Game Controller",     price:3949,  category:"Electronics", emoji:"🎮", img:"images/controller-front.webp", images:["images/controller-front.webp","images/controller-back.webp","images/controller-specs.webp","images/controller-use.webp"], rating:4, tag:"Sale" },
+  { id:13, name:"Indoor Plant",        price:1759,  category:"Home",        emoji:"🪴", img:"images/plant-front.webp", images:["images/plant-front.webp","images/plant-back.webp","images/plant-specs.webp","images/plant-use.webp"], rating:5 },
+  { id:14, name:"Dumbbell Set",        price:4749,  category:"Sports",      emoji:"🏋️", img:"images/dumbbell-front.webp", images:["images/dumbbell-front.webp","images/dumbbell-back.webp","images/dumbbell-specs.webp","images/dumbbell-use.webp"], rating:4 },
 ];
 
 const $ = id => document.getElementById(id);
