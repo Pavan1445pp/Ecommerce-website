@@ -81,8 +81,8 @@
   footer { text-align:center; color:var(--muted); padding:40px; border-top:1px solid var(--line); }
 
   /* ---------- CART ---------- */
-  #drawer { position:fixed; top:0; right:0; height:100%; width:min(400px,100%); background:var(--bg2); border-left:1px solid var(--line); z-index:40; transform:translateX(105%); transition:transform .4s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; }
-  #drawer.open { transform:none; }
+  #drawer { position:fixed; top:0; right:0; height:100%; width:min(400px,100%); background:var(--bg2); border-left:1px solid var(--line); z-index:40; transform:translateX(105%); visibility:hidden; transition:transform .4s cubic-bezier(.2,.8,.2,1), visibility .4s; display:flex; flex-direction:column; }
+  #drawer.open { transform:none; visibility:visible; }
   #drawer h3 { padding:22px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); font-size:22px; }
   #drawer h3 button { background:var(--card); width:34px; height:34px; border-radius:50%; }
   #items { flex:1; overflow:auto; padding:10px 22px; }
@@ -116,6 +116,7 @@
   .rv { opacity:0; transform:translateY(50px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
   .rv.left { transform:translateX(-70px); } .rv.right { transform:translateX(70px); } .rv.zoom { transform:scale(.85); }
   .rv.show { opacity:1; transform:none; }
+  .perk.rv.show:hover { transform:translateY(-6px); }
   .marquee { overflow:hidden; border-block:1px solid var(--line); background:var(--bg2); padding:16px 0; }
   .track { display:flex; gap:56px; width:max-content; animation:scrollX 28s linear infinite; font-size:20px; font-weight:700; color:var(--muted); white-space:nowrap; }
   .track span:nth-child(3n) { color:var(--p2); } .track span:nth-child(3n+1) { color:var(--p1); }
@@ -136,7 +137,7 @@
   #top.on { opacity:1; transform:none; pointer-events:auto; } #top:hover { transform:translateY(-4px) scale(1.1); }
   .card { transform-style:preserve-3d; }
   .hero-in { will-change:transform,opacity; }
-  @keyframes scrollX { to { transform:translateX(-50%); } }
+  @keyframes scrollX { to { transform:translateX(calc(-50% - 28px)); } }
   @keyframes spin { to { transform:rotate(360deg); } }
   /* ---------- KEYFRAMES ---------- */
   @keyframes fadeUp { from{opacity:0; transform:translateY(30px)} to{opacity:1; transform:none} }
@@ -146,6 +147,11 @@
   @keyframes pulse { 0%,100%{box-shadow:0 10px 40px #7c5cff66} 50%{box-shadow:0 10px 60px #ff5c93aa} }
   @keyframes bump { 30%{transform:scale(1.25)} 60%{transform:scale(.92)} }
   @keyframes pop { from{opacity:0; transform:scale(.88)} to{opacity:1; transform:none} }
+  @media (max-width:560px) {   /* phones: search box goes on its own row */
+    html { scroll-padding-top:50px; }
+    .bar { flex-wrap:wrap; justify-content:space-between; gap:10px 16px; }
+    .bar input { order:1; flex:1 0 100%; min-width:0; }
+  }
   @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} .card{opacity:1; transform:none} }
 </style>
 </head>

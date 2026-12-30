@@ -2,7 +2,7 @@
    img: put your photo in the "images" folder next to this file and write its filename.
    If the image is missing, the emoji is shown instead. */
 const PRODUCTS = [
-  { id:1,  name:"Wireless Headphones", price:5279,  category:"Electronics", emoji:"🎧", img:"images/headphones.svg",  rating:5, tag:"Best seller" },
+  { id:1,  name:"Wireless Headphones", price:5279,  category:"Electronics", emoji:"🎧", img:"images/headphone-frount.webp", images:["images/headphone-frount.webp","images/hadphones-left,jpg","images/headphone-right.png","images/headphone-back.avif"],  rating:5, tag:"Best seller" },
   { id:2,  name:"Smart Watch",         price:11349, category:"Electronics", emoji:"⌚", img:"images/smartwatch.svg",  rating:4, tag:"New" },
   { id:3,  name:"Running Shoes",       price:6559,  category:"Fashion",     emoji:"👟", img:"images/shoes.png", images:["images/shoes.png","images/shoes-left.png","images/shoes-right.png","images/shoes-back.png"],      rating:5 },
   { id:4,  name:"Backpack",            price:3509,  category:"Fashion",     emoji:"🎒", img:"images/backpack.svg",    rating:4 },
@@ -22,7 +22,9 @@ const $ = id => document.getElementById(id);
 const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem("cart")) || {}; } catch {}
-for (const id in cart) if (!PRODUCTS.some(p => p.id == id)) delete cart[id];
+if (typeof cart !== "object" || Array.isArray(cart)) cart = {};
+// drop unknown products and damaged quantities
+for (const id in cart) if (!PRODUCTS.some(p => p.id == id) || !Number.isInteger(cart[id]) || cart[id] < 1) delete cart[id];
 let activeCat = "";
 let coupon = null; // { code, percent } once the server accepts a code
 
@@ -40,7 +42,9 @@ $("chips").onclick = e => {
 
 /* scroll-reveal */
 const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add("show"); io.unobserve(e.target); }
+  if (!e.isIntersecting) return;
+  e.target.classList.add("show"); io.unobserve(e.target);
+  setTimeout(() => e.target.style.transitionDelay = "0s", 1200); // the delay is only for the entrance, not for hover
 }), { threshold:.12 });
 
 const productCard = (p,i) => `
@@ -135,7 +139,7 @@ const rvIO = new IntersectionObserver(es => es.forEach(e => {
   e.target.classList.add("show"); rvIO.unobserve(e.target);
   const b = e.target.querySelector("b[data-n]");
   if (b) { const n=+b.dataset.n, s=b.dataset.s, t0=performance.now();
-    (function tick(t){ const k=Math.min((t-t0)/1600,1), v=Math.round(n*(1-Math.pow(1-k,3)));
+    (function tick(t){ const k=Math.min(Math.max((t-t0)/1600,0),1), v=Math.round(n*(1-Math.pow(1-k,3)));
       b.textContent = (n>=1000 ? v.toLocaleString() : (s==="★" ? (v/10).toFixed(1) : v)) + s;
       if(k<1) requestAnimationFrame(tick); })(t0); }
 }), { threshold:.2 });
@@ -145,7 +149,7 @@ const prog=$("progress"), topBtn=$("top"), heroIn=document.querySelector(".hero-
 const blobs=[...document.querySelectorAll(".blob")];
 function onScroll(){
   const y=scrollY, h=document.documentElement.scrollHeight-innerHeight;
-  prog.style.width=(y/h*100)+"%";
+  prog.style.width=(h>0 ? y/h*100 : 0)+"%";
   topBtn.classList.toggle("on", y>600);
   if (y<innerHeight*1.2) {                       // parallax hero
     heroIn.style.transform=`translateY(${y*.25}px) scale(${1-y/4000})`;
@@ -162,18 +166,21 @@ $("grid").addEventListener("mousemove", e => {
   const r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
   c.style.transform=`translateY(-8px) perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`;
 });
-$("grid").addEventListener("mouseout", e => { const c=e.target.closest(".card"); if(c) c.style.transform=""; });
+$("grid").addEventListener("mouseout", e => { const c=e.target.closest(".card"); if(c && !c.contains(e.relatedTarget)) c.style.transform=""; });
 renderProducts(); renderCart();
 
 /* ---- photo viewer: click a product picture ---- */
 const viewer=document.createElement("div");
 viewer.style.cssText="position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000d";
-viewer.innerHTML='<img style="max-width:90vw;max-height:70vh;border-radius:16px"><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div><button class="add" type="button">Close</button>';
+viewer.innerHTML='<img style="max-width:90vw;max-height:70vh;border-radius:16px"><span style="font-size:160px;display:none"></span><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div><button class="add" type="button">Close</button>';
 document.body.appendChild(viewer);
-const [big,strip,closeBtn]=viewer.children;
+const [big,bigEmoji,strip,closeBtn]=viewer.children;
+// show the emoji instead when a photo is missing
+big.onload=()=>{ big.style.display=""; bigEmoji.style.display="none"; };
+big.onerror=()=>{ big.style.display="none"; bigEmoji.style.display=""; };
 function openViewer(p){
   const list=p.images && p.images.length ? p.images : [p.img];
-  big.src=list[0]; big.alt=p.name; strip.innerHTML="";
+  bigEmoji.textContent=p.emoji; big.src=list[0]; big.alt=p.name; strip.innerHTML="";
   list.forEach(src=>{
     const t=document.createElement("img"); t.src=src; t.alt=p.name;
     t.style.cssText="width:80px;height:80px;object-fit:cover;border-radius:10px;cursor:pointer";
